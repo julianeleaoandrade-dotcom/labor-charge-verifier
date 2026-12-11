@@ -189,6 +189,15 @@ years after final payment** under the contract. Keep together:
   decreases too.
 - **Not having payroll records that prove the increase.** Paragraph (f) asks
   for payroll records; without them you cannot support the claim.
+- **Applying the new rate to a whole pay period that straddles the effective
+  date.** The new WD applies from the anniversary or option date (paragraph
+  (c)). If a pay period runs from Sunday to Saturday and the new WD takes
+  effect on Wednesday, only the hours worked from Wednesday on carry the
+  increase. Split the pay period by the dates on the timesheets, and keep the
+  timesheets and payroll records that show the split. `lcv
+  check-adjustment-claim` checks a claim line by line for this and shows, for
+  each line, the hours on each side of the date, the baseline rate used and
+  the records behind it.
 
 ## 7. A complete example
 
