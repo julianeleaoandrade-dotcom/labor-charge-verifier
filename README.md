@@ -79,6 +79,22 @@ It writes a worksheet, a generic draft notice to the contracting officer and a
 checklist of supporting records. A plain-language guide to the clause is in
 [docs/far-52-222-43-guide.md](docs/far-52-222-43-guide.md).
 
+**Module 4 - Claim lines across the new WD's effective date** (`lcv check-adjustment-claim`)
+
+When a pay period straddles the effective date of a new wage determination,
+only the hours worked on or after that date carry the increase. This module
+checks a price-adjustment claim line by line, pay period by pay period.
+
+| Rule | Check |
+|---|---|
+| PA-06 | Hours claimed at the increase do not exceed the timesheet hours on or after the effective date (flags a worksheet that applies the new rate to the whole pay period) |
+| PA-07 | Increase per hour claimed does not exceed the allowable increase from the employee's own baseline: the rate actually paid before the date (from payroll) or the prior WD rate, whichever is higher |
+| PA-08 | Reports lines where payroll does not show the baseline rate or the new rate actually paid |
+
+For every claim line, the report shows which hours fall before and on or after
+the date (with the timesheet dates), which rate was used as the baseline and
+why, and the payroll weeks behind it.
+
 ## Try it in your browser
 
 Open **<https://julianeleaoandrade-dotcom.github.io/labor-charge-verifier/>**,
@@ -106,6 +122,7 @@ pip install -e .
 lcv check-invoice --data sample-data --out reports/
 lcv check-wages   --data sample-data --out reports/
 lcv price-adjustment --input sample-data/price_adjustment_input.csv --out reports/
+lcv check-adjustment-claim --data sample-data/straddle --out reports/
 pip install -e ".[dev]"
 pytest
 ```
