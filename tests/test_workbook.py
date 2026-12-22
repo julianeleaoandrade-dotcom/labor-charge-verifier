@@ -101,3 +101,23 @@ def test_cli_accepts_a_workbook(tmp_path, capsys):
 def test_sample_workbook_marks_the_wage_determination_as_sample():
     sheet = load_workbook(SAMPLE_BOOK)["Wage determination"]
     assert "SAMPLE - NOT A REAL WAGE DETERMINATION" in str(sheet["A2"].value)
+
+
+STRADDLE_BOOK = ROOT / "sample-data" / "straddle" / "straddle-sample.xlsx"
+
+
+def test_straddle_workbook_matches_its_csv_files_and_findings(tmp_path, config):
+    import importlib.util
+    from labor_charge_verifier.adjustment_claim import check_adjustment_claim, load_claim_data
+    spec = importlib.util.spec_from_file_location("build_workbooks",
+                                                  ROOT / "scripts" / "build_workbooks.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    fresh = tmp_path / "fresh.xlsx"
+    module.build(False, fresh, sheets=module.STRADDLE_SHEETS, sample_dir=STRADDLE_BOOK.parent)
+    assert workbook_to_csv_texts(fresh) == workbook_to_csv_texts(STRADDLE_BOOK)
+    folder = tmp_path / "book"
+    workbook_to_folder(STRADDLE_BOOK, folder)
+    from_book = check_adjustment_claim(load_claim_data(folder), config).findings
+    from_csv = check_adjustment_claim(load_claim_data(STRADDLE_BOOK.parent), config).findings
+    assert [f.to_dict() for f in from_book] == [f.to_dict() for f in from_csv]

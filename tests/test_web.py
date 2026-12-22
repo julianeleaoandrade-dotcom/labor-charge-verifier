@@ -19,7 +19,10 @@ def test_templates_have_the_same_headers_as_the_sample_data():
         header = [l for l in template.read_text().splitlines() if not l.startswith("#")][0]
         sample = template.name if template.name != "wage_determination.csv" \
             else "wage_determination_SAMPLE.csv"
-        sample_header = [l for l in (ROOT / "sample-data" / sample).read_text().splitlines()
+        folder = ROOT / "sample-data"
+        if not (folder / sample).is_file():
+            folder = folder / "straddle"
+        sample_header = [l for l in (folder / sample).read_text().splitlines()
                          if not l.startswith("#")][0]
         assert header == sample_header, template.name
 
@@ -54,5 +57,9 @@ def test_runner_works_with_the_package(tmp_path, monkeypatch, sample_dir):
     assert price["ok"] and price["summary"]["total_adjustment"] == 27358.40
     book = json.loads(runner.convert_workbook(str(sample_dir / "sample-workbook.xlsx")))
     assert book["ok"] and book["sheet_names"]["invoice.csv"] == "Invoice"
+    claim = json.loads(runner.run_claim(str(sample_dir / "straddle"), "{}"))
+    assert claim["ok"] and claim["summary"]["overbilled_amount"] == 29.60
+    assert "Claim lines: hours, baseline and records" in claim["report_html"]
+    assert "adjustment_claim_trace.csv" in claim["downloads"]
     bad = json.loads(runner.run_wages(str(tmp_path), "{}"))
     assert bad["ok"] is False and "Missing input file" in bad["error"]
