@@ -20,6 +20,8 @@ from labor_charge_verifier.report import (HTML_STYLE, findings_frame, render_htm
                                           render_markdown, summarize)
 from labor_charge_verifier.wage_check import check_wages, load_wage_data
 from labor_charge_verifier.workbook import SHEETS, workbook_to_csv_texts
+from labor_charge_verifier.adjustment_claim import check_adjustment_claim, load_claim_data
+from labor_charge_verifier.report import render_trace_html, render_trace_markdown
 
 CONFIG_PATH = Path("/lcv/config/settings.example.yaml")
 
@@ -113,6 +115,22 @@ def run_wages(data_dir: str, overrides_json: str) -> dict:
     config = _config(overrides_json)
     findings = check_wages(load_wage_data(data_dir), config)
     return _findings_result(findings, "Wage-determination compliance - findings", "wage_check")
+
+
+@_guard
+def run_claim(data_dir: str, overrides_json: str) -> dict:
+    config = _config(overrides_json)
+    result = check_adjustment_claim(load_claim_data(data_dir), config)
+    title = "Adjustment claim across the new WD effective date - findings"
+    out = _findings_result(result.findings, title, "adjustment_claim")
+    out["report_html"] = out["report_html"].replace(
+        "</body>", render_trace_html(result.trace) + "</body>", 1)
+    downloads = out["downloads"]
+    downloads["adjustment_claim_report.html"] = out["report_html"]
+    downloads["adjustment_claim_report.md"] = downloads["adjustment_claim_report.md"].replace(
+        "## Rules applied", render_trace_markdown(result.trace) + "\n## Rules applied", 1)
+    downloads["adjustment_claim_trace.csv"] = result.trace.to_csv(index=False)
+    return out
 
 
 @_guard

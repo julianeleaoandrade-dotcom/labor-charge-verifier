@@ -15,6 +15,8 @@ from .invoice_check import check_invoice, load_invoice_data
 from .price_adjustment import compute_price_adjustment, describe_deadline, load_price_adjustment_input
 from .report import findings_frame, summarize, write_findings_report, write_price_adjustment_outputs
 from .wage_check import check_wages, load_wage_data
+from .adjustment_claim import check_adjustment_claim, load_claim_data
+from .report import write_claim_outputs
 from .workbook import is_workbook, workbook_to_folder
 
 
@@ -60,6 +62,15 @@ def cmd_check_wages(args) -> int:
     paths = write_findings_report(findings, args.out, "wage_check",
                                   "Wage-determination compliance - findings", args.data)
     _print_summary(findings, paths, billing=False)
+    return 0
+
+
+def cmd_check_adjustment_claim(args) -> int:
+    config = load_config(args.config)
+    with data_folder(args.data) as folder:
+        result = check_adjustment_claim(load_claim_data(folder), config)
+    paths = write_claim_outputs(result.findings, result.trace, args.out, args.data)
+    _print_summary(result.findings, paths)
     return 0
 
 
@@ -114,6 +125,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--data", required=True,
                    help="folder with the input CSV files, or an Excel workbook (.xlsx)")
     p.set_defaults(func=cmd_check_wages)
+
+    p = sub.add_parser("check-adjustment-claim", parents=[common],
+                       help="Module 4: adjustment claim lines across the new WD effective date")
+    p.add_argument("--data", required=True,
+                   help="folder with wd_change, adjustment_claim, timesheets and payroll CSV "
+                        "files, or an Excel workbook (.xlsx)")
+    p.set_defaults(func=cmd_check_adjustment_claim)
 
     p = sub.add_parser("price-adjustment", parents=[common],
                        help="Module 3: FAR 52.222-43 price-adjustment worksheet")

@@ -10,7 +10,7 @@ const DEFAULT_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/
 // tests/test_web.py checks this list against src/labor_charge_verifier/.
 const PACKAGE_MODULES = [
   "__init__", "cli", "common", "invoice_check", "price_adjustment", "report", "rules",
-  "wage_check", "workbook",
+  "wage_check", "workbook", "adjustment_claim",
 ];
 
 const MODULES = {
@@ -34,6 +34,16 @@ const MODULES = {
         "wage_determination_SAMPLE.csv"],
     ],
   },
+  claim: {
+    runner: "run_claim",
+    sampleDir: "sample-data/straddle/",
+    files: [
+      ["wd_change.csv", "WD change: prior and new rates and the effective date"],
+      ["adjustment_claim.csv", "Claim lines: employee, pay period, hours and increase claimed"],
+      ["timesheets.csv", "Timesheets: hours by employee and day"],
+      ["payroll.csv", "Payroll: rate actually paid by employee and week"],
+    ],
+  },
   price: {
     runner: "run_price",
     files: [
@@ -42,7 +52,8 @@ const MODULES = {
   },
 };
 
-const state = { pyodide: null, module: "invoice", files: { invoice: {}, wages: {}, price: {} },
+const state = { pyodide: null, module: "invoice",
+  files: { invoice: {}, wages: {}, price: {}, claim: {} },
   sheetNames: {} };
 const $ = (selector) => document.querySelector(selector);
 
@@ -194,9 +205,10 @@ async function loadWorkbook(file) {
 
 async function useSample(module) {
   try {
+    const folder = MODULES[module].sampleDir || "sample-data/";
     for (const [name, , sampleName] of MODULES[module].files) {
       state.files[module][name] = {
-        bytes: await fetchBytes(`sample-data/${sampleName || name}`),
+        bytes: await fetchBytes(`${folder}${sampleName || name}`),
         label: "sample data (fictitious)",
       };
     }
@@ -295,7 +307,7 @@ function showResult(result) {
       <p>Notice deadline: ${s.deadlines.map(escapeHtml).join("; ") || "no date given"}</p>
       ${s.warnings.length ? `<ul class="warnings">${s.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>` : ""}`;
   } else {
-    const billing = state.module === "invoice" ? `
+    const billing = ["invoice", "claim"].includes(state.module) ? `
       <div class="card over"><span>Overbilled</span><strong>USD ${money(s.overbilled_amount)}</strong><small>${count(s.overbilled_count, "finding")}</small></div>
       <div class="card under"><span>Underbilled</span><strong>USD ${money(s.underbilled_amount)}</strong><small>${count(s.underbilled_count, "finding")}</small></div>` : "";
     summary.innerHTML = `

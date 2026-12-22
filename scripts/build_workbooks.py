@@ -34,7 +34,14 @@ SHEETS = [
     ("Wage determination", "wage_determination.csv", "occupation on the wage determination",
      "Wage check"),
     ("Price adjustment", "price_adjustment_input.csv", "occupation", "Price adjustment"),
+    ("WD change", "wd_change.csv", "occupation whose wage determination rate changes",
+     "Adjustment claim check"),
+    ("Adjustment claim", "adjustment_claim.csv", "line of the price-adjustment claim "
+     "(employee and pay period)", "Adjustment claim check"),
 ]
+MAIN_SAMPLE_SHEETS = [s for s in SHEETS if s[1] not in ("wd_change.csv", "adjustment_claim.csv")]
+STRADDLE_SHEETS = [s for s in SHEETS if s[1] in ("wd_change.csv", "adjustment_claim.csv",
+                                                "timesheets.csv", "payroll.csv")]
 SAMPLE_FILES = {"wage_determination.csv": "wage_determination_SAMPLE.csv"}
 
 DESCRIPTIONS = {
@@ -87,8 +94,14 @@ DESCRIPTIONS = {
     "prior_hw_paid": "Health and welfare actually paid before (USD/hour).",
     "new_hw_paid": "Health and welfare actually paid after (USD/hour).",
     "wd_received_date": "Date the new wage determination was received.",
+    "new_wd_effective_date": "Date the new wage determination takes effect on the contract "
+                             "(anniversary or option date).",
+    "period_start": "First day of the pay period on the claim line (date).",
+    "period_end": "Last day of the pay period on the claim line (date).",
+    "hours_claimed": "Hours on which the increase is claimed for this line.",
+    "increase_per_hour_claimed": "Wage increase per hour claimed on this line (USD/hour).",
 }
-DATE_COLUMNS = {"price_effective_start", "price_effective_end", "hire_date", "termination_date",
+DATE_COLUMNS = {"new_wd_effective_date", "period_start", "period_end", "price_effective_start", "price_effective_end", "hire_date", "termination_date",
                 "work_date", "week_start", "week_end", "invoice_period_start",
                 "invoice_period_end", "service_start", "service_end", "wd_received_date"}
 TEXT_COLUMNS = {"contract_id", "contractor_name", "wd_number", "post_id", "post_name",
@@ -98,7 +111,7 @@ TEXT_COLUMNS = {"contract_id", "contractor_name", "wd_number", "post_id", "post_
 MONEY_COLUMNS = {"unit_price", "hourly_rate_paid", "overtime_rate_paid", "hw_paid",
                  "line_amount", "hourly_rate", "prior_wd_rate", "new_wd_rate",
                  "prior_rate_paid", "new_rate_paid", "prior_hw_rate", "new_hw_rate",
-                 "prior_hw_paid", "new_hw_paid"}
+                 "prior_hw_paid", "new_hw_paid", "increase_per_hour_claimed"}
 
 HEADER_FILL = PatternFill("solid", fgColor="1F5F99")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
@@ -173,7 +186,8 @@ def add_data_sheet(book: Workbook, title: str, header: list[str], rows: list[lis
     sheet.freeze_panes = sheet.cell(header_row + 1, 1)
 
 
-def add_instructions(book: Workbook, sample: bool) -> None:
+def add_instructions(book: Workbook, sample: bool, sheets=None) -> None:
+    sheets = sheets or SHEETS
     sheet = book.active
     sheet.title = "Instructions"
     sheet.column_dimensions["A"].width = 24
@@ -206,7 +220,7 @@ def add_instructions(book: Workbook, sample: bool) -> None:
     for cell in sheet[sheet.max_row]:
         cell.font = HEADER_FONT
         cell.fill = HEADER_FILL
-    for title_, _, per_row, used_by in SHEETS:
+    for title_, _, per_row, used_by in sheets:
         sheet.append([title_, per_row, used_by])
     sheet.append([])
     sheet.append(["Web page: https://julianeleaoandrade-dotcom.github.io/labor-charge-verifier/"])
@@ -216,15 +230,17 @@ def add_instructions(book: Workbook, sample: bool) -> None:
                   "General information, not legal or accounting advice."])
 
 
-def build(template: bool, out: Path) -> None:
+def build(template: bool, out: Path, sheets=None, sample_dir: Path | None = None) -> None:
+    sheets = sheets or (SHEETS if template else MAIN_SAMPLE_SHEETS)
+    sample_dir = sample_dir or ROOT / "sample-data"
     book = Workbook()
-    add_instructions(book, sample=not template)
-    for title, csv_name, per_row, _ in SHEETS:
+    add_instructions(book, sample=not template, sheets=sheets)
+    for title, csv_name, per_row, _ in sheets:
         if template:
             header, _ = read_csv(ROOT / "templates" / csv_name)
             rows = []
         else:
-            header, rows = read_csv(ROOT / "sample-data" / SAMPLE_FILES.get(csv_name, csv_name))
+            header, rows = read_csv(sample_dir / SAMPLE_FILES.get(csv_name, csv_name))
         banner = ("# SAMPLE - NOT A REAL WAGE DETERMINATION. Rates are invented for testing."
                   if title == "Wage determination" and not template else None)
         add_data_sheet(book, title, header, rows, per_row, banner, template)
@@ -241,3 +257,5 @@ def title_for(template: bool) -> str:
 if __name__ == "__main__":
     build(True, ROOT / "templates" / "labor-charge-verifier-template.xlsx")
     build(False, ROOT / "sample-data" / "sample-workbook.xlsx")
+    build(False, ROOT / "sample-data" / "straddle" / "straddle-sample.xlsx",
+          sheets=STRADDLE_SHEETS, sample_dir=ROOT / "sample-data" / "straddle")

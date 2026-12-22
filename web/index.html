@@ -48,6 +48,7 @@
       <button role="tab" id="tab-invoice" aria-controls="panel-invoice" aria-selected="true">1. Invoice vs. records</button>
       <button role="tab" id="tab-wages" aria-controls="panel-wages" aria-selected="false">2. Pay vs. wage determination</button>
       <button role="tab" id="tab-price" aria-controls="panel-price" aria-selected="false">3. FAR 52.222-43 price adjustment</button>
+      <button role="tab" id="tab-claim" aria-controls="panel-claim" aria-selected="false">4. Claim lines across the new WD date</button>
     </div>
 
     <section class="panel" id="panel-invoice" role="tabpanel" aria-labelledby="tab-invoice">
@@ -73,6 +74,18 @@
       <div class="files" data-module="price"></div>
       <label class="inline">Check the 30-day deadline as of
         <input type="date" id="as-of"></label>
+    </section>
+
+    <section class="panel" id="panel-claim" role="tabpanel" aria-labelledby="tab-claim" hidden>
+      <h2>Claim lines across the new WD's effective date</h2>
+      <p>Checks each line of a price-adjustment claim, pay period by pay period. When a pay period
+        straddles the effective date of the new wage determination, only hours on or after that date
+        carry the increase. For every line it shows which hours fall on each side of the date, which
+        rate was used as the baseline and why, and the payroll and timesheet records behind it, so a
+        worksheet that applies the new rate to the whole pay period stands out.</p>
+      <p class="links"><a href="sample-data/straddle/straddle-sample.xlsx" download>Download the
+        filled-in sample for this check (fictitious)</a></p>
+      <div class="files" data-module="claim"></div>
     </section>
 
     <details class="settings">

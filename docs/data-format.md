@@ -8,8 +8,8 @@ Blank templates are in [templates/](../templates/): one Excel workbook
 The same data can be given in either form:
 
 - **Excel workbook (.xlsx).** One worksheet per input, named `Contract`,
-  `Roster`, `Timesheets`, `Payroll`, `Invoice`, `Wage determination` and
-  `Price adjustment`, with the column headers below in the first row that does
+  `Roster`, `Timesheets`, `Payroll`, `Invoice`, `Wage determination`,
+  `Price adjustment`, `WD change` and `Adjustment claim`, with the column headers below in the first row that does
   not start with `#`. Rows whose first cell starts with `#` are guidance and
   are ignored, as are blank rows and other worksheets (such as
   `Instructions`). Dates may be typed as Excel dates. Only the worksheets a
@@ -151,6 +151,40 @@ and administrative, indirect, profit, fee or markup are refused (rule PA-04).
 | new_hw_paid | 5.92 | H&W actually paid per hour after the new WD |
 | hours | 24960 | Hours the adjustment applies to (for example the option year) |
 | wd_received_date | 2026-09-15 | Date the new WD was received |
+
+## wd_change.csv
+
+Used by `check-adjustment-claim`. One row per occupation whose wage
+determination rate changes.
+
+| Column | Example | Meaning |
+|---|---|---|
+| occupation_code, occupation_title | 11150, Janitor | Occupation |
+| prior_wd_rate | 17.20 | Wage rate on the prior WD |
+| new_wd_rate | 17.85 | Wage rate on the new WD |
+| new_wd_effective_date | 2026-02-18 | Date the new WD takes effect on the contract (anniversary or option date) |
+
+## adjustment_claim.csv
+
+Used by `check-adjustment-claim`, together with `wd_change.csv`,
+`timesheets.csv` and `payroll.csv` in the same folder (or the `WD change`,
+`Adjustment claim`, `Timesheets` and `Payroll` worksheets of one workbook).
+One row per line of the price-adjustment claim, usually one per employee and
+pay period.
+
+| Column | Example | Meaning |
+|---|---|---|
+| line_id | C01 | Claim line identifier |
+| employee_id | S01 | Employee ID |
+| occupation_code | 11150 | Occupation (must be in wd_change.csv) |
+| period_start, period_end | 2026-02-15, 2026-02-21 | Pay period on the line |
+| hours_claimed | 40 | Hours on which the increase is claimed |
+| increase_per_hour_claimed | 0.65 | Wage increase per hour claimed |
+
+The baseline rate comes from `payroll.csv`: the last week ending before the
+effective date gives the rate actually paid before, and the first week
+starting on or after it gives the rate actually paid after. A payroll week
+that straddles the date is not used for either rate.
 
 ## Outputs
 

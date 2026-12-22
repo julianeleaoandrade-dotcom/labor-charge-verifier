@@ -180,6 +180,37 @@ RULES: dict[str, Rule] = {
         "FAR 52.222-43(f).",
         "high",
     ),
+    # ------------------------------------------------------------------
+    # Module 4 - Adjustment claim lines across the new WD's effective date
+    # ------------------------------------------------------------------
+    "PA-06": Rule(
+        "PA-06", "adjustment_claim", "Increase claimed only for hours on or after the effective date",
+        "For each claim line, the hours claimed at the increased rate do not exceed "
+        "the hours the timesheets show on or after the new wage determination's "
+        "effective date. Flags a pay period that straddles the effective date "
+        "where the new rate was applied to the whole pay period.",
+        "FAR 52.222-43(c)-(d): the WD in effect from the anniversary or option date "
+        "applies; the adjustment covers increases made to comply with it.",
+        "high",
+    ),
+    "PA-07": Rule(
+        "PA-07", "adjustment_claim", "Increase per hour claimed uses the actual baseline",
+        "The increase per hour claimed on each line does not exceed the allowable "
+        "increase computed from the employee's own baseline: the higher of the "
+        "rate actually paid before the effective date (from payroll) and the prior "
+        "WD rate, up to the new WD rate and the rate actually paid after.",
+        "FAR 52.222-43(d), including the clause's own example.",
+        "high",
+    ),
+    "PA-08": Rule(
+        "PA-08", "adjustment_claim", "Baseline rate supported by payroll",
+        "Reports claim lines where no payroll week before the effective date shows "
+        "the rate the employee was actually paid, so the prior WD rate had to be "
+        "used as the baseline, or where no payroll week after the date shows the "
+        "new rate actually paid.",
+        "FAR 52.222-43(f): supporting data, including payroll records.",
+        "low",
+    ),
 }
 
 

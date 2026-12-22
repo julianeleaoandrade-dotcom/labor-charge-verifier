@@ -19,6 +19,8 @@ tool expects and no data. Fill in one row per record and save it as
 | invoice.csv (Invoice) | invoice line, plus one TOTAL row | invoice check |
 | wage_determination.csv (Wage determination) | occupation on the wage determination | wage check |
 | price_adjustment_input.csv (Price adjustment) | occupation | price adjustment |
+| wd_change.csv (WD change) | occupation whose WD rate changes | adjustment claim check |
+| adjustment_claim.csv (Adjustment claim) | claim line (employee and pay period) | adjustment claim check |
 
 Column meanings and examples: [docs/data-format.md](../docs/data-format.md).
 Filled-in examples with fictitious data: [sample-data/](../sample-data/).

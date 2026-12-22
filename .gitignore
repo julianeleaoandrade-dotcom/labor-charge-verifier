@@ -16,6 +16,7 @@ config/settings.yaml
 # ...except the blank template and the fictitious sample workbook
 !templates/labor-charge-verifier-template.xlsx
 !sample-data/sample-workbook.xlsx
+!sample-data/straddle/straddle-sample.xlsx
 .env
 
 # Editors and OS

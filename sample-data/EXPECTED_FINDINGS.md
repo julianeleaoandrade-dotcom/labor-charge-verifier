@@ -101,3 +101,37 @@ hours with timesheets.
 - WD received 2026-09-15, so the notice was due 2026-10-15. Run on any date
   after that, the tool reports the deadline as **passed** and prints a warning.
   Use `--as-of 2026-10-01` to see the same input with 14 days left.
+
+## `lcv check-adjustment-claim --data sample-data/straddle --out reports/`
+
+Fictitious data in `sample-data/straddle/` (also as `straddle-sample.xlsx`).
+The new wage determination takes effect on **Wednesday 2026-02-18**, in the
+middle of the pay period Sunday 2026-02-15 to Saturday 2026-02-21. Janitor:
+prior WD 17.20, new WD 17.85. Guard I: prior WD 19.40, new WD 20.10.
+
+| Employee | Rate paid before | Rate paid after | Notes |
+|---|---:|---:|---|
+| S01 | 17.50 | 17.85 | Paid above the old minimum: allowable increase 17.85 - 17.50 = 0.35 |
+| S02 | 17.20 | 17.85 | Allowable increase 0.65 |
+| S03 | 20.00 | 20.50 | Guard I: allowable increase 20.10 - 20.00 = 0.10 |
+| S04 | (started 2026-02-16) | 17.85 | No payroll week before the date |
+
+Each employee worked 8 hours a day, Monday to Friday, so the straddling pay
+period has 16 hours before the date (Monday and Tuesday) and 24 hours on or
+after it.
+
+4 findings; overbilled USD 29.60 (claimed USD 115.60, supported USD 86.00).
+
+| Rule | Employee | Line | What was planted | Difference (USD) |
+|---|---|---|---|---:|
+| PA-06 | S01 | C01 | 40 hours claimed for the straddling pay period: the new rate applied to the whole period, including 16 hours before the date | 16 x 0.65 = 10.40 |
+| PA-07 | S01 | C01 | Increase claimed 0.65 (new WD - prior WD) instead of 0.35 from S01's actual baseline of 17.50 | 24 x 0.30 = 7.20 |
+| PA-07 | S01 | C02 | Same per-hour error for the next pay period | 40 x 0.30 = 12.00 |
+| PA-08 | S04 | C07 | No payroll week before the date; the prior WD rate is used as the baseline | (no amount) |
+
+Lines C03 to C06 (S02 and S03) are correct and produce no findings; they show
+in the trace with their hours, baseline and records. For line C01 the trace
+shows 16 hours before the date (2026-02-16 and 2026-02-17), 24 hours on or
+after it (2026-02-18 to 2026-02-20), a baseline of 17.50 from the payroll week
+2026-02-08 to 2026-02-14, an allowable increase of 0.35, USD 26.00 claimed and
+USD 8.40 supported.

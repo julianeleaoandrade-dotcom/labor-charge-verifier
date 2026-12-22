@@ -223,6 +223,60 @@ was paid less than required. Every underpayment is reported with
 
 ---
 
+## Module 4 - Claim lines across the new WD's effective date (`lcv check-adjustment-claim`)
+
+A price-adjustment claim is often built pay period by pay period from payroll.
+When a pay period straddles the effective date of the new wage determination,
+only the hours worked on or after that date carry the increase. For every
+claim line, the report shows the hours before and on or after the date (with
+the timesheet dates), the baseline rate and why it was chosen, the payroll
+weeks behind it, the allowable increase and the amounts claimed and supported.
+
+Amounts cover wages only; fringe benefits and the accompanying taxes and
+insurance belong to the Module 3 worksheet. PA-06 values extra hours at the
+increase claimed, and PA-07 values the per-hour difference on the hours that do
+carry an increase, so together they equal the amount claimed minus the amount
+supported.
+
+### PA-06 - Increase claimed only for hours on or after the effective date (high)
+
+- **Checks:** hours claimed at the increase on each line, compared with the
+  timesheet hours on or after the new WD's effective date in that pay period.
+  When the claim equals all hours in a straddling pay period, the finding says
+  the new rate appears to be applied to the whole pay period. Fewer hours
+  claimed than supported are reported as underbilled (medium).
+- **Amount:** extra hours x increase claimed; missing hours x allowable increase.
+- **Basis:** under paragraph (c) of FAR 52.222-43, the WD current on the
+  anniversary date or at the start of an option period applies to the
+  contract; paragraph (d) adjusts for increases made to comply with it.
+
+### PA-07 - Increase per hour claimed uses the actual baseline (high)
+
+- **Checks:** the increase per hour claimed, compared with the allowable
+  increase computed as in PA-01 from the employee's own baseline. The baseline
+  is the rate actually paid in the last payroll week ending before the
+  effective date, or the prior WD rate when that is higher or no such week
+  exists. The rate actually paid comes from the first payroll week starting on
+  or after the date.
+- **Why:** claiming the difference between the two WD rates for an employee
+  who was already paid above the prior WD claims more than the actual increase
+  needed to comply, as the clause's own example in paragraph (d)(1) shows.
+- **Amount:** (increase claimed - allowable) x the claimed hours that the
+  timesheets support.
+- **Basis:** FAR 52.222-43(d).
+
+### PA-08 - Baseline rate supported by payroll (low)
+
+- **Checks:** whether payroll has a week ending before the effective date (to
+  show the rate actually paid) and a week starting on or after it (to show the
+  new rate actually paid). Payroll weeks that straddle the date are not used
+  for either rate.
+- **Why:** paragraph (f) asks for supporting data, including payroll records.
+  Without them the baseline falls back to the prior WD rate.
+- **Basis:** FAR 52.222-43(f).
+
+---
+
 ## Sources (accessed 2026-10-30)
 
 - 2 CFR 200.430, Compensation - personal services: <https://www.ecfr.gov/current/title-2/section-200.430>
