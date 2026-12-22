@@ -25,6 +25,8 @@ SHEETS = {
     "Invoice": "invoice.csv",
     "Wage determination": "wage_determination.csv",
     "Price adjustment": "price_adjustment_input.csv",
+    "WD change": "wd_change.csv",
+    "Adjustment claim": "adjustment_claim.csv",
 }
 
 

@@ -47,7 +47,7 @@ def summarize(frame: pd.DataFrame) -> dict:
 
 
 def _billing_report(frame: pd.DataFrame) -> bool:
-    return frame.empty or (frame["module"] == "invoice").any()
+    return frame.empty or frame["module"].isin(["invoice", "adjustment_claim"]).any()
 
 
 def _money(value) -> str:
@@ -240,4 +240,88 @@ def write_price_adjustment_outputs(result: PriceAdjustmentResult, out_dir: str |
         summary += ["", "## Warnings", ""] + [f"- {w}" for w in result.warnings]
     summary.append("")
     paths["summary"].write_text("\n".join(summary), encoding="utf-8")
+    return paths
+
+
+TRACE_HEADERS = {
+    "line_id": "Line",
+    "employee_id": "Employee",
+    "period": "Pay period",
+    "effective_date": "New WD effective",
+    "hours_before_effective_date": "Hours before",
+    "dates_before": "Timesheet dates before",
+    "hours_on_or_after_effective_date": "Hours on/after",
+    "dates_on_or_after": "Timesheet dates on/after",
+    "hours_claimed": "Hours claimed",
+    "baseline_rate": "Baseline rate",
+    "baseline_reason": "Why this baseline",
+    "prior_rate_paid_source": "Baseline record",
+    "new_wd_rate": "New WD rate",
+    "new_rate_paid": "Rate paid after",
+    "new_rate_paid_source": "Rate-after record",
+    "allowable_increase_per_hour": "Allowable / hour",
+    "increase_per_hour_claimed": "Claimed / hour",
+    "amount_claimed": "Amount claimed",
+    "amount_supported": "Amount supported",
+    "difference": "Difference",
+}
+TRACE_MONEY = {"baseline_rate", "new_wd_rate", "new_rate_paid", "allowable_increase_per_hour",
+               "increase_per_hour_claimed", "amount_claimed", "amount_supported", "difference"}
+
+
+def _trace_cell(column: str, value) -> str:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return ""
+    if column in TRACE_MONEY:
+        return f"{float(value):,.2f}"
+    if isinstance(value, float):
+        return f"{value:g}"
+    return str(value)
+
+
+TRACE_INTRO = ("Every claim line, with the hours on each side of the new wage determination's "
+               "effective date, the baseline rate used and the payroll and timesheet records "
+               "behind it.")
+
+
+def render_trace_markdown(trace: pd.DataFrame) -> str:
+    out = ["## Claim lines: hours, baseline and records", "", TRACE_INTRO, "",
+           "| " + " | ".join(TRACE_HEADERS.values()) + " |",
+           "|" + "---|" * len(TRACE_HEADERS)]
+    for _, row in trace.iterrows():
+        out.append("| " + " | ".join(_md_escape(_trace_cell(c, row[c])) for c in TRACE_HEADERS)
+                   + " |")
+    out.append("")
+    return "\n".join(out)
+
+
+def render_trace_html(trace: pd.DataFrame) -> str:
+    esc = html.escape
+    parts = ["<h2>Claim lines: hours, baseline and records</h2>",
+             f"<p class='note'>{esc(TRACE_INTRO)}</p><table><tr>"
+             + "".join(f"<th>{esc(h)}</th>" for h in TRACE_HEADERS.values()) + "</tr>"]
+    for _, row in trace.iterrows():
+        cells = []
+        for column in TRACE_HEADERS:
+            text = esc(_trace_cell(column, row[column]))
+            numeric = column in TRACE_MONEY or column.startswith("hours")
+            cells.append(f"<td class='num'>{text}</td>" if numeric else f"<td>{text}</td>")
+        parts.append("<tr>" + "".join(cells) + "</tr>")
+    parts.append("</table>")
+    return "\n".join(parts)
+
+
+def write_claim_outputs(findings: list[Finding], trace: pd.DataFrame, out_dir: str | Path,
+                        source: str) -> dict[str, Path]:
+    title = "Adjustment claim across the new WD effective date - findings"
+    paths = write_findings_report(findings, out_dir, "adjustment_claim", title, source)
+    out_dir = Path(out_dir)
+    paths["trace"] = out_dir / "adjustment_claim_trace.csv"
+    trace.to_csv(paths["trace"], index=False)
+    md = paths["md"].read_text(encoding="utf-8").replace(
+        "## Rules applied", render_trace_markdown(trace) + "\n## Rules applied", 1)
+    paths["md"].write_text(md, encoding="utf-8")
+    page = paths["html"].read_text(encoding="utf-8").replace(
+        "</body>", render_trace_html(trace) + "</body>", 1)
+    paths["html"].write_text(page, encoding="utf-8")
     return paths
